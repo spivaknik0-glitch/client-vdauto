@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101014">
+<title>VD Social</title>
+<style>
+:root{--bg:#101014;--panel:#1b1b23;--panel2:#252530;--line:#353541;--muted:#a5a5b2;--accent:#a855f7;--accent2:#c084fc;--green:#34d399;--red:#fb7185}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f7;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:85px}button,input,textarea{font:inherit}button{cursor:pointer}
+header{height:62px;display:flex;align-items:center;justify-content:space-between;padding:0 17px;background:#17171d;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.logo{font-size:24px;font-weight:900;letter-spacing:-1px}.logo span{color:var(--accent2)}.hint{font-size:11px;color:var(--muted)}
+.container{max-width:1050px;margin:auto;padding:0 12px}.page{display:none}.page.active{display:block}.title{font-size:23px;font-weight:850;padding:20px 4px 12px}.sub{color:var(--muted);font-size:13px;line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:15px;margin:10px 0}.row{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.spread{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.btn{border:0;border-radius:10px;padding:11px 14px;background:var(--accent);color:#fff;font-weight:750}.secondary{background:#393944}.ghost{background:#292932;color:#eee}.danger{background:#572632;color:#fecdd3}.tiny{padding:7px 9px;font-size:12px}
+input,textarea{width:100%;background:#131319;border:1px solid #3a3a46;color:#fff;border-radius:10px;padding:11px;outline:none}textarea{min-height:125px;resize:vertical;line-height:1.5}label{display:block;color:#d0d0d8;font-size:12px;margin:12px 0 6px}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;background:#30223e;color:#dfc3ff;font-size:11px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:72px;background:#19191f;border-top:1px solid var(--line);display:flex;justify-content:space-around;align-items:center;z-index:10;padding-bottom:env(safe-area-inset-bottom)}
+.nav-item{color:#92929d;text-align:center;font-size:11px;cursor:pointer;min-width:52px}.nav-item span{display:block;font-size:21px;margin-bottom:3px}.nav-item.active{color:var(--accent2)}
+.avatar{height:42px;width:42px;border-radius:50%;background:linear-gradient(135deg,#9333ea,#c084fc);display:grid;place-items:center;font-weight:900;flex-shrink:0}
+.group-list{display:grid;gap:8px;margin-top:10px}.group{display:flex;gap:9px;align-items:center;background:#20202a;padding:10px;border-radius:10px}.group input{width:auto}.group-info{min-width:0;flex:1}.group-name{font-size:13px;font-weight:700;overflow-wrap:anywhere}.group-url{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.tabs{display:flex;gap:7px;overflow:auto;padding:8px 0}.cat{white-space:nowrap;background:#292932;color:#ddd;border:1px solid var(--line);padding:8px 12px;border-radius:20px;font-size:12px}.cat.active{background:#452260;border-color:#8b5cf6;color:white}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.progress{height:7px;background:#30303b;border-radius:10px;overflow:hidden;margin:12px 0}.progress div{height:100%;width:0;background:var(--accent)}.queue-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}.empty{padding:18px;text-align:center;color:var(--muted);font-size:13px}.posttext{white-space:pre-wrap;line-height:1.5;margin:12px 0}.postimg{width:100%;max-height:400px;object-fit:contain;border-radius:10px;margin-top:8px}
+@media(max-width:700px){.grid{grid-template-columns:1fr}.hint{display:none}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="logo">VD <span>Social</span></div><div class="hint">Инструменты продвижения VDauto</div></header>
+<div class="container">
+<main id="home" class="page active">
+ <div class="title">Главная</div>
+ <div class="card"><div class="row"><div class="avatar">VD</div><div class="sub">Подготовка публикаций и управление рекламными кампаниями VDauto.</div></div><div class="row" style="margin-top:14px"><button class="btn" onclick="showPage('campaign')">🚀 Кампания</button><button class="btn ghost" onclick="openComposer()">＋ Новая публикация</button></div></div>
+ <div id="feed"><div class="card"><b>VDauto</b><p class="posttext">Добро пожаловать в VD Social! Добавляй группы, готовь объявления и собирай очередь для ручного размещения.</p></div></div>
+</main>
+<main id="groups" class="page">
+ <div class="title">Группы Facebook</div>
+ <div class="card"><p class="sub">Добавляй группы по категориям. Данные сохраняются в браузере этого устройства.</p><div id="groupTabs" class="tabs"></div>
+ <label>Название группы</label><input id="groupName" placeholder="Например: Mercedes-Benz Украина">
+ <label>Ссылка на группу</label><input id="groupUrl" type="url" placeholder="https://www.facebook.com/groups/...">
+ <div class="row" style="margin-top:12px"><button class="btn" onclick="addGroup()">＋ Добавить группу</button><button class="btn secondary" onclick="addCategory()">＋ Категория</button></div></div>
+ <div class="card"><div class="spread"><b id="groupHeading">Все группы</b><span class="pill" id="groupCount">0 групп</span></div><div id="groupsList" class="group-list"></div></div>
+</main>
+<main id="campaign" class="page">
+ <div class="title">Кампания</div><p class="sub">Выбери группы, подготовь текст и запускай очередь. Публикация в Facebook выполняется вручную.</p>
+ <div class="grid">
+  <section class="card"><b>1. Выбор групп</b><div id="campaignTabs" class="tabs"></div><div class="row"><button class="btn ghost tiny" onclick="selectVisible(true)">Выбрать видимые</button><button class="btn ghost tiny" onclick="selectVisible(false)">Снять выбор</button></div><div id="campaignGroups" class="group-list"></div><div class="sub" id="selectedCount">0 выбрано</div></section>
+  <section class="card"><b>2. Текст объявления</b><label>Текст</label><textarea id="campaignText" placeholder="Напиши текст объявления VDauto..."></textarea><label>Фотографии (прикрепить в Facebook вручную)</label><input type="file" id="campaignPhotos" accept="image/*" multiple><div id="photoNames" class="sub">Фотографии нужно будет прикреплять вручную.</div><label>Интервал между группами, секунд (минимум 50)</label><input id="interval" type="number" min="50" value="50"><label>Название шаблона</label><input id="templateName" placeholder="Например: Коврики Volkswagen"><div class="row" style="margin-top:12px"><button class="btn secondary" onclick="saveTemplate()">Сохранить шаблон</button><button class="btn ghost" onclick="loadTemplate()">Загрузить шаблон</button></div></section>
+ </div>
+ <section class="card"><div class="spread"><b>3. Очередь кампании</b><span class="pill" id="queueState">Не запущена</span></div><div class="progress"><div id="progressBar"></div></div><div class="spread"><span class="sub" id="progressText">0 из 0</span><span class="sub" id="timerText"></span></div><div class="row" style="margin-top:13px"><button class="btn" onclick="startCampaign()">▶ Начать</button><button class="btn secondary" onclick="pauseCampaign()">Ⅱ Пауза / продолжить</button><button class="btn danger" onclick="stopCampaign()">■ Остановить</button><button class="btn ghost" onclick="resetCampaign()">Очистить</button></div><div id="queueList"></div><p class="sub" style="margin-top:14px">Это очередь-помощник, а не автопубликатор. Для каждой группы открой Facebook, проверь правила, вставь текст, прикрепи фото и опубликуй самостоятельно. Не используй скрытые символы или подмену букв для обхода антиспам-систем.</p></section>
+</main>
+<main id="tools" class="page"><div class="title">VD Tools</div><div class="card"><b>Библиотека шаблонов</b><div id="templatesList"></div></div></main>
+<main id="profile" class="page"><div class="title">Профиль</div><div class="card"><div class="row"><div class="avatar">VD</div><b>VD Social</b></div><p class="sub">Группы и шаблоны сохраняются в localStorage браузера. Очистка данных сайта может удалить их.</p></div></main>
+</div>
+<nav class="bottom-nav">
+ <div class="nav-item active" data-page="home" onclick="showPage('home')"><span>⌂</span>Главная</div>
+ <div class="nav-item" data-page="groups" onclick="showPage('groups')"><span>♧</span>Группы</div>
+ <div class="nav-item" data-page="campaign" onclick="showPage('campaign')"><span>🚀</span>Кампания</div>
+ <div class="nav-item" data-page="tools" onclick="showPage('tools')"><span>⚡</span>VD Tools</div>
+ <div class="nav-item" data-page="profile" onclick="showPage('profile')"><span>☻</span>Профиль</div>
+</nav>
+<div id="composer" style="display:none;position:fixed;inset:0;background:#000b;z-index:20;align-items:center;justify-content:center;padding:15px"><div class="card" style="width:100%;max-width:500px"><h2>Новая публикация</h2><textarea id="postText" placeholder="Текст публикации..."></textarea><input type="file" id="postImage" accept="image/*"><div class="row" style="justify-content:space-between;margin-top:12px"><button class="btn secondary" onclick="closeComposer()">Отмена</button><button class="btn" onclick="publishPost()">Добавить в ленту</button></div></div></div>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const DEFAULT_CATEGORIES = ["Mercedes-Benz","Volkswagen","Renault","Opel","Skoda","Другое"];
+function readStore(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value===null?fallback:value}catch(e){return fallback}}
+let categories=readStore("vdCats",DEFAULT_CATEGORIES);
+let groups=readStore("vdGroups",[]);
+let templates=readStore("vdTemplates",[]);
+let groupCategory="Все",campaignCategory="Все",queue=[],queueIndex=0,timer=null,paused=false,running=false,secondsLeft=0;
+function persist(){localStorage.setItem("vdCats",JSON.stringify(categories));localStorage.setItem("vdGroups",JSON.stringify(groups));localStorage.setItem("vdTemplates",JSON.stringify(templates))}
+function escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]))}
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav-item").forEach(n=>n.classList.toggle("active",n.dataset.page===id));if(id==="groups")renderGroups();if(id==="campaign")renderCampaign();if(id==="tools")renderTemplates()}
+function renderTabs(elementId,active,handler){$(elementId).innerHTML=["Все",...categories].map(category=>`<button type="button" class="cat ${category===active?"active":""}" data-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join("");$(elementId).querySelectorAll("button").forEach(button=>button.addEventListener("click",()=>handler(button.dataset.category)))}
+function addCategory(){const value=prompt("Название новой категории");if(!value||!value.trim())return;const category=value.trim();if(categories.includes(category)){alert("Такая категория уже существует");return}categories.push(category);persist();renderGroups();renderCampaign()}
+function addGroup(){const name=$("groupName").value.trim();const url=$("groupUrl").value.trim();if(!name||!url){alert("Укажи название и ссылку");return}let parsed;try{parsed=new URL(url)}catch(e){alert("Введи корректную ссылку, начинающуюся с https://");return}if(parsed.protocol!=="https:"&&parsed.protocol!=="http:"){alert("Ссылка должна начинаться с https://");return}groups.push({id:String(Date.now())+Math.random().toString(16).slice(2),name,url,category:groupCategory==="Все"?(categories[0]||"Другое"):groupCategory});$("groupName").value="";$("groupUrl").value="";persist();renderGroups();renderCampaign()}
+function renderGroups(){renderTabs("groupTabs",groupCategory,setGroupCategory);const visible=groups.filter(g=>groupCategory==="Все"||g.category===groupCategory);$("groupHeading").textContent=groupCategory==="Все"?"Все группы":groupCategory;$("groupCount").textContent=visible.length+" групп";$("groupsList").innerHTML=visible.length?visible.map(g=>`<div class="group"><div class="group-info"><div class="group-name">${escapeHtml(g.name)}</div><div class="group-url">${escapeHtml(g.url)}</div><span class="pill">${escapeHtml(g.category)}</span></div><button class="btn ghost tiny" data-open="${escapeHtml(g.id)}">Открыть</button><button class="btn danger tiny" data-delete="${escapeHtml(g.id)}">×</button></div>`).join(""):'<div class="empty">В этой категории пока нет групп.</div>';$("groupsList").querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{const g=groups.find(x=>x.id===b.dataset.open);if(g)window.open(g.url,"_blank","noopener")}));$("groupsList").querySelectorAll("[data-delete]").forEach(b=>b.addEventListener("click",()=>deleteGroup(b.dataset.delete)))}
+function setGroupCategory(category){groupCategory=category;renderGroups()}
+function deleteGroup(id){if(!confirm("Удалить группу?"))return;groups=groups.filter(g=>String(g.id)!==String(id));persist();renderGroups();renderCampaign()}
+function setCampaignCategory(category){campaignCategory=category;renderCampaign()}
+function renderCampaign(){renderTabs("campaignTabs",campaignCategory,setCampaignCategory);const visible=groups.filter(g=>campaignCategory==="Все"||g.category===campaignCategory);$("campaignGroups").innerHTML=visible.length?visible.map(g=>`<label class="group"><input type="checkbox" class="groupcheck" value="${escapeHtml(g.id)}"><span class="group-info"><span class="group-name">${escapeHtml(g.name)}</span><span class="group-url">${escapeHtml(g.category)}</span></span></label>`).join(""):'<div class="empty">Добавь группы во вкладке «Группы».</div>';document.querySelectorAll(".groupcheck").forEach(c=>c.addEventListener("change",updateSelected));updateSelected();renderQueue()}
+function selectVisible(value){document.querySelectorAll(".groupcheck").forEach(c=>c.checked=value);updateSelected()}
+function updateSelected(){$("selectedCount").textContent=document.querySelectorAll(".groupcheck:checked").length+" выбрано"}
+function renderQueue(){$("queueList").innerHTML=queue.length?queue.map((g,i)=>`<div class="queue-item"><span>${i+1}. ${escapeHtml(g.name)}</span><span>${i<queueIndex?"Обработана":"В очереди"}</span></div>`).join(""):'<div class="empty">Очередь появится после запуска кампании.</div>';$("progressText").textContent=queueIndex+" из "+queue.length;$("progressBar").style.width=(queue.length?queueIndex/queue.length*100:0)+"%"}
+function startCampaign(){if(running){alert("Кампания уже запущена");return}const selected=[...document.querySelectorAll(".groupcheck:checked")].map(c=>groups.find(g=>String(g.id)===c.value)).filter(Boolean);const interval=Number($("interval").value);if(!selected.length){alert("Выбери хотя бы одну группу");return}if(!$("campaignText").value.trim()){alert("Добавь текст объявления");return}if(!Number.isFinite(interval)||interval<50){alert("Минимальный интервал — 50 секунд");return}queue=selected;queueIndex=0;running=true;paused=false;openNext()}
+function openNext(){if(!running)return;if(queueIndex>=queue.length){stopTimer();running=false;$("queueState").textContent="Завершена";$("timerText").textContent="";renderQueue();alert("Очередь завершена. Убедись, что публикации размещены вручную.");return}const group=queue[queueIndex];const text=$("campaignText").value.trim();if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).catch(()=>{});const tab=window.open(group.url,"_blank");$("queueState").textContent="Группа "+(queueIndex+1)+" из "+queue.length;$("timerText").textContent=tab?"Следующая группа через "+$("interval").value+" сек.":"Браузер заблокировал открытие. Нажми «Открыть текущую группу».";renderQueue();$("queueList").insertAdjacentHTML("afterbegin",`<div class="row"><button class="btn ghost tiny" id="openCurrent">Открыть текущую группу</button></div>`);$("openCurrent").onclick=()=>window.open(group.url,"_blank");if(!tab){return}secondsLeft=Number($("interval").value);stopTimer();timer=setInterval(()=>{if(paused)return;secondsLeft--;$("timerText").textContent="Следующая группа через "+Math.max(0,secondsLeft)+" сек.";if(secondsLeft<=0){stopTimer();queueIndex++;openNext()}},1000)}
+function stopTimer(){if(timer){clearInterval(timer);timer=null}}
+function pauseCampaign(){if(!running)return;paused=!paused;$("queueState").textContent=paused?"Пауза":"Кампания активна"}
+function stopCampaign(){stopTimer();running=false;paused=false;$("queueState").textContent="Остановлена";$("timerText").textContent=""}
+function resetCampaign(){stopCampaign();queue=[];queueIndex=0;renderQueue()}
+function saveTemplate(){const text=$("campaignText").value.trim();if(!text){alert("Сначала введи текст");return}const name=$("templateName").value.trim()||"Шаблон "+(templates.length+1);templates.unshift({name,text});persist();renderTemplates();alert("Шаблон сохранён")}
+function loadTemplate(){if(!templates.length){alert("Нет сохранённых шаблонов");return}const menu=templates.map((t,i)=>(i+1)+". "+t.name).join("\n");const n=Number(prompt("Введи номер шаблона:\n"+menu));if(!n||!templates[n-1])return;$("campaignText").value=templates[n-1].text;$("templateName").value=templates[n-1].name}
+function renderTemplates(){$("templatesList").innerHTML=templates.length?templates.map((t,i)=>`<div class="queue-item"><span><b>${escapeHtml(t.name)}</b><br><span class="sub">${escapeHtml(t.text.slice(0,90))}</span></span><span><button class="btn ghost tiny" data-use="${i}">Вставить</button> <button class="btn danger tiny" data-remove="${i}">×</button></span></div>`).join(""):'<div class="empty">Сохранённых шаблонов пока нет.</div>';$("templatesList").querySelectorAll("[data-use]").forEach(b=>b.addEventListener("click",()=>{const t=templates[Number(b.dataset.use)];$("campaignText").value=t.text;$("templateName").value=t.name;showPage("campaign")}));$("templatesList").querySelectorAll("[data-remove]").forEach(b=>b.addEventListener("click",()=>{templates.splice(Number(b.dataset.remove),1);persist();renderTemplates()}))}
+function openComposer(){$("composer").style.display="flex"}function closeComposer(){$("composer").style.display="none"}
+function publishPost(){const text=$("postText").value.trim();const file=$("postImage").files[0];if(!text&&!file){alert("Добавь текст или фото");return}const card=document.createElement("div");card.className="card";const title=document.createElement("b");title.textContent="VDauto · Только что";card.append(title);if(text){const p=document.createElement("div");p.className="posttext";p.textContent=text;card.append(p)}if(file){const img=document.createElement("img");img.className="postimg";img.src=URL.createObjectURL(file);card.append(img)}$("feed").prepend(card);$("postText").value="";$("postImage").value="";closeComposer()}
+$("campaignPhotos").addEventListener("change",e=>{$("photoNames").textContent=e.target.files.length?[...e.target.files].map(f=>f.name).join(", "):"Фотографии нужно будет прикреплять вручную."});
+renderGroups();renderCampaign();renderTemplates();
+</script>
+</body>
+</html>
